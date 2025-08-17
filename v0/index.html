@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista Animes/Mangas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .rating-btn.active {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 5px rgba(0,0,0,0.3));
+        }
+        .card {
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .list-view .card {
+            width: 100%;
+        }
+        .grid-view .card {
+            width: 100%;
+        }
+        @media (min-width: 640px) {
+            .grid-view .card {
+                width: calc(50% - 1rem);
+            }
+        }
+        @media (min-width: 1024px) {
+            .grid-view .card {
+                width: calc(33.333% - 1rem);
+            }
+        }
+        
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="mb-10">
+            <h1 class="text-4xl font-bold text-center text-indigo-700 mb-2">Minha Lista 📋</h1>
+            <p class="text-center text-gray-600">Organize seus títulos favoritos e acompanhe o que você assistiu/leu</p>
+        </header>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Sidebar with filters and add form -->
+            <div class="w-full lg:w-1/4 space-y-6">
+                <!-- Add new title form -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 text-indigo-600">Add New Title</h2>
+                    <form id="addForm" class="space-y-4">
+                        <div>
+                            <label for="title" class="block text-sm font-medium text-gray-700">Title*</label>
+                            <input type="text" id="title" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                        </div>
+                        <div>
+                            <label for="year" class="block text-sm font-medium text-gray-700">Release Year*</label>
+                            <input type="number" id="year" min="1900" max="2099" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                        </div>
+                        <div>
+                            <label for="type" class="block text-sm font-medium text-gray-700">Type*</label>
+                            <select id="type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                                <option value="">Select type</option>
+                                <option value="anime">Anime</option>
+                                <option value="manga">Manga</option>
+                                <option value="manhwa">Manhwa</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea id="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition">Add Title</button>
+                    </form>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 text-indigo-600">Filters</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="search" class="block text-sm font-medium text-gray-700">Search</label>
+                            <input type="text" id="search" placeholder="Search by name..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                        </div>
+                        <div>
+                            <label for="filterYear" class="block text-sm font-medium text-gray-700">Release Year</label>
+                            <select id="filterYear" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                                <option value="">All years</option>
+                                <!-- Will be populated by JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filterType" class="block text-sm font-medium text-gray-700">Type</label>
+                            <select id="filterType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                                <option value="">All types</option>
+                                <option value="anime">Anime</option>
+                                <option value="manga">Manga</option>
+                                <option value="manhwa">Manhwa</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Rating</label>
+                            <div class="flex space-x-2 mt-2">
+                                <button data-rating="loved" class="rating-btn p-2 rounded-full hover:bg-gray-100 text-2xl">💚</button>
+                                <button data-rating="liked" class="rating-btn p-2 rounded-full hover:bg-gray-100 text-2xl">👍</button>
+                                <button data-rating="disliked" class="rating-btn p-2 rounded-full hover:bg-gray-100 text-2xl">👎</button>
+                                <button data-rating="dropped" class="rating-btn p-2 rounded-full hover:bg-gray-100 text-2xl">💀</button>
+                                <button data-rating="favorited" class="rating-btn p-2 rounded-full hover:bg-gray-100 text-2xl">⭐</button>
+                            </div>
+                        </div>
+                        <button id="clearFilters" class="w-full bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition">Clear Filters</button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-semibold mb-4 text-indigo-600">Statistics</h2>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span>Total Titles:</span>
+                            <span id="totalCount" class="font-medium">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Anime:</span>
+                            <span id="animeCount" class="font-medium">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Manga:</span>
+                            <span id="mangaCount" class="font-medium">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Manhwa:</span>
+                            <span id="manhwaCount" class="font-medium">0</span>
+                        </div>
+                        <div class="pt-2 mt-2 border-t">
+                            <div class="flex justify-between">
+                                <span>💚 Loved:</span>
+                                <span id="lovedCount" class="font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>👍 Liked:</span>
+                                <span id="likedCount" class="font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>👎 Disliked:</span>
+                                <span id="dislikedCount" class="font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>💀 Dropped:</span>
+                                <span id="droppedCount" class="font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>⭐ Favorited:</span>
+                                <span id="favoritedCount" class="font-medium">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="exportBtn" class="w-full mt-4 bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-file-export"></i> Export to CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main content area -->
+            <div class="w-full lg:w-3/4">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-semibold text-indigo-600">Your Collection</h2>
+                    <div class="flex space-x-2">
+                        <button id="gridViewBtn" class="p-2 bg-indigo-100 text-indigo-700 rounded-md hover:bg-indigo-200 transition">
+                            <i class="fas fa-th-large"></i> Grid
+                        </button>
+                        <button id="listViewBtn" class="p-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition">
+                            <i class="fas fa-list"></i> List
+                        </button>
+                    </div>
+                </div>
+
+                <div id="collectionContainer" class="grid-view flex flex-wrap gap-4">
+                    <!-- Items will be added here by JavaScript -->
+                    <div class="text-center py-10 text-gray-500 w-full" id="noItemsMessage">
+                        Your collection is empty. Add your first title using the form on the left!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize variables
+            let titles = JSON.parse(localStorage.getItem('animeMangaCollection')) || [];
+            let activeRatingFilter = null;
+            let isGridView = true;
+            
+            // DOM elements
+            const addForm = document.getElementById('addForm');
+            const searchInput = document.getElementById('search');
+            const filterYear = document.getElementById('filterYear');
+            const filterType = document.getElementById('filterType');
+            const ratingBtns = document.querySelectorAll('.rating-btn');
+            const clearFiltersBtn = document.getElementById('clearFilters');
+            const collectionContainer = document.getElementById('collectionContainer');
+            const noItemsMessage = document.getElementById('noItemsMessage');
+            const gridViewBtn = document.getElementById('gridViewBtn');
+            const listViewBtn = document.getElementById('listViewBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            
+            // Stats elements
+            const totalCountEl = document.getElementById('totalCount');
+            const animeCountEl = document.getElementById('animeCount');
+            const mangaCountEl = document.getElementById('mangaCount');
+            const manhwaCountEl = document.getElementById('manhwaCount');
+            const lovedCountEl = document.getElementById('lovedCount');
+            const likedCountEl = document.getElementById('likedCount');
+            const dislikedCountEl = document.getElementById('dislikedCount');
+            const droppedCountEl = document.getElementById('droppedCount');
+            const favoritedCountEl = document.getElementById('favoritedCount');
+            
+            // Initialize the app
+            init();
+            
+            // Event listeners
+            addForm.addEventListener('submit', handleAddTitle);
+            searchInput.addEventListener('input', filterTitles);
+            filterYear.addEventListener('change', filterTitles);
+            filterType.addEventListener('change', filterTitles);
+            clearFiltersBtn.addEventListener('click', clearFilters);
+            gridViewBtn.addEventListener('click', () => toggleView(true));
+            listViewBtn.addEventListener('click', () => toggleView(false));
+            exportBtn.addEventListener('click', exportToCSV);
+            
+            // Rating buttons
+            ratingBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const rating = this.dataset.rating;
+                    if (activeRatingFilter === rating) {
+                        activeRatingFilter = null;
+                        this.classList.remove('active');
+                    } else {
+                        activeRatingFilter = rating;
+                        ratingBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                    filterTitles();
+                });
+            });
+            
+            // Functions
+            function init() {
+                // Populate year filter
+                const currentYear = new Date().getFullYear();
+                for (let year = currentYear; year >= 1900; year--) {
+                    const option = document.createElement('option');
+                    option.value = year;
+                    option.textContent = year;
+                    filterYear.appendChild(option);
+                }
+                
+                // Render initial titles
+                renderTitles(titles);
+                updateStats();
+                
+                // Set initial view
+                toggleView(true);
+            }
+            
+            function handleAddTitle(e) {
+                e.preventDefault();
+                
+                const title = document.getElementById('title').value.trim();
+                const year = document.getElementById('year').value;
+                const type = document.getElementById('type').value;
+                const description = document.getElementById('description').value.trim();
+                
+                const newTitle = {
+                    id: Date.now(),
+                    title,
+                    year: parseInt(year),
+                    type,
+                    description,
+                    rating: null,
+                    createdAt: new Date().toISOString()
+                };
+                
+                titles.unshift(newTitle);
+                saveToLocalStorage();
+                renderTitles(titles);
+                updateStats();
+                
+                // Reset form
+                addForm.reset();
+            }
+            
+            function renderTitles(titlesToRender) {
+                collectionContainer.innerHTML = '';
+                
+                if (titlesToRender.length === 0) {
+                    noItemsMessage.style.display = 'block';
+                    return;
+                }
+                
+                noItemsMessage.style.display = 'none';
+                
+                titlesToRender.forEach(title => {
+                    const card = document.createElement('div');
+                    card.className = 'card bg-white rounded-lg shadow-md overflow-hidden';
+                    card.dataset.id = title.id;
+                    
+                    const typeColor = {
+                        anime: 'bg-blue-100 text-blue-800',
+                        manga: 'bg-purple-100 text-purple-800',
+                        manhwa: 'bg-green-100 text-green-800'
+                    }[title.type] || 'bg-gray-100 text-gray-800';
+                    
+                    card.innerHTML = `
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-lg font-semibold text-gray-800">${title.title}</h3>
+                                <span class="text-xs px-2 py-1 rounded-full ${typeColor}">${title.type}</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-600">${title.year}</span>
+                                <div class="flex space-x-1">
+                                    <button data-rating="loved" class="rating-set-btn p-1 rounded-full hover:bg-gray-100 ${title.rating === 'loved' ? 'text-green-500' : 'text-gray-400'}">💚</button>
+                                    <button data-rating="liked" class="rating-set-btn p-1 rounded-full hover:bg-gray-100 ${title.rating === 'liked' ? 'text-blue-500' : 'text-gray-400'}">👍</button>
+                                    <button data-rating="disliked" class="rating-set-btn p-1 rounded-full hover:bg-gray-100 ${title.rating === 'disliked' ? 'text-red-500' : 'text-gray-400'}">👎</button>
+                                    <button data-rating="dropped" class="rating-set-btn p-1 rounded-full hover:bg-gray-100 ${title.rating === 'dropped' ? 'text-gray-700' : 'text-gray-400'}">💀</button>
+                                    <button data-rating="favorited" class="rating-set-btn p-1 rounded-full hover:bg-gray-100 ${title.rating === 'favorited' ? 'text-yellow-500' : 'text-gray-400'}">⭐</button>
+                                </div>
+                            </div>
+                            ${title.description ? `<p class="text-sm text-gray-700 mt-2">${title.description}</p>` : ''}
+                            <button class="delete-btn mt-3 text-xs text-red-500 hover:text-red-700">Delete</button>
+                        </div>
+                    `;
+                    
+                    collectionContainer.appendChild(card);
+                });
+                
+                // Add event listeners to rating buttons in cards
+                document.querySelectorAll('.rating-set-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.closest('.card').dataset.id);
+                        const rating = this.dataset.rating;
+                        
+                        const titleIndex = titles.findIndex(t => t.id === id);
+                        if (titleIndex !== -1) {
+                            // If clicking the same rating, remove it
+                            if (titles[titleIndex].rating === rating) {
+                                titles[titleIndex].rating = null;
+                            } else {
+                                titles[titleIndex].rating = rating;
+                            }
+                            
+                            saveToLocalStorage();
+                            renderTitles(filteredTitles());
+                            updateStats();
+                        }
+                    });
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.closest('.card').dataset.id);
+                        titles = titles.filter(t => t.id !== id);
+                        saveToLocalStorage();
+                        renderTitles(filteredTitles());
+                        updateStats();
+                    });
+                });
+            }
+            
+            function filteredTitles() {
+                let filtered = [...titles];
+                
+                // Search filter
+                const searchTerm = searchInput.value.toLowerCase();
+                if (searchTerm) {
+                    filtered = filtered.filter(t => t.title.toLowerCase().includes(searchTerm));
+                }
+                
+                // Year filter
+                const selectedYear = filterYear.value;
+                if (selectedYear) {
+                    filtered = filtered.filter(t => t.year === parseInt(selectedYear));
+                }
+                
+                // Type filter
+                const selectedType = filterType.value;
+                if (selectedType) {
+                    filtered = filtered.filter(t => t.type === selectedType);
+                }
+                
+                // Rating filter
+                if (activeRatingFilter) {
+                    filtered = filtered.filter(t => t.rating === activeRatingFilter);
+                }
+                
+                return filtered;
+            }
+            
+            function filterTitles() {
+                renderTitles(filteredTitles());
+            }
+            
+            function clearFilters() {
+                searchInput.value = '';
+                filterYear.value = '';
+                filterType.value = '';
+                activeRatingFilter = null;
+                ratingBtns.forEach(btn => btn.classList.remove('active'));
+                renderTitles(titles);
+            }
+            
+            function toggleView(grid) {
+                isGridView = grid;
+                if (grid) {
+                    collectionContainer.classList.remove('list-view');
+                    collectionContainer.classList.add('grid-view');
+                    gridViewBtn.classList.remove('bg-gray-200', 'text-gray-700');
+                    gridViewBtn.classList.add('bg-indigo-100', 'text-indigo-700');
+                    listViewBtn.classList.remove('bg-indigo-100', 'text-indigo-700');
+                    listViewBtn.classList.add('bg-gray-200', 'text-gray-700');
+                } else {
+                    collectionContainer.classList.remove('grid-view');
+                    collectionContainer.classList.add('list-view');
+                    listViewBtn.classList.remove('bg-gray-200', 'text-gray-700');
+                    listViewBtn.classList.add('bg-indigo-100', 'text-indigo-700');
+                    gridViewBtn.classList.remove('bg-indigo-100', 'text-indigo-700');
+                    gridViewBtn.classList.add('bg-gray-200', 'text-gray-700');
+                }
+            }
+            
+            function updateStats() {
+                totalCountEl.textContent = titles.length;
+                
+                const animeCount = titles.filter(t => t.type === 'anime').length;
+                const mangaCount = titles.filter(t => t.type === 'manga').length;
+                const manhwaCount = titles.filter(t => t.type === 'manhwa').length;
+                
+                animeCountEl.textContent = animeCount;
+                mangaCountEl.textContent = mangaCount;
+                manhwaCountEl.textContent = manhwaCount;
+                
+                lovedCountEl.textContent = titles.filter(t => t.rating === 'loved').length;
+                likedCountEl.textContent = titles.filter(t => t.rating === 'liked').length;
+                dislikedCountEl.textContent = titles.filter(t => t.rating === 'disliked').length;
+                droppedCountEl.textContent = titles.filter(t => t.rating === 'dropped').length;
+                favoritedCountEl.textContent = titles.filter(t => t.rating === 'favorited').length;
+            }
+            
+            function saveToLocalStorage() {
+                localStorage.setItem('animeMangaCollection', JSON.stringify(titles));
+            }
+            
+            function exportToCSV() {
+                if (titles.length === 0) {
+                    alert('Your collection is empty. Add some titles first!');
+                    return;
+                }
+                
+                // Prepare CSV content
+                let csvContent = "Title,Type,Year,Rating,Description\n";
+                
+                titles.forEach(title => {
+                    const row = [
+                        `"${title.title.replace(/"/g, '""')}"`,
+                        title.type,
+                        title.year,
+                        title.rating || '',
+                        `"${(title.description || '').replace(/"/g, '""')}"`
+                    ];
+                    csvContent += row.join(',') + '\n';
+                });
+                
+                // Create download link
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'anime_manga_collection.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        });
+    </script>
+</body>
+</html>
